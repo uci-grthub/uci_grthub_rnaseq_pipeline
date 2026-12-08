@@ -140,6 +140,7 @@ rule generate_report:
         multiqc=f"{OUTPUT_DIR}/multiqc_report.html",
         metadata=METADATA_PATH,
         config=f"{OUTPUT_DIR}/pipeline_config.yaml",
+        versions=f"{OUTPUT_DIR}/versions.yaml",
     output:
         report="RNAseq_Project_Report.pdf",
     log:
@@ -166,6 +167,7 @@ rule generate_report:
             --fastq-dir {DATA_PATH} \
             --metadata {input.metadata} \
             --config {input.config} \
+            --versions {input.versions} \
             --species {params.species} \
             {params.deseq2_flag} \
             --output {output.report}

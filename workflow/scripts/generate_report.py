@@ -672,9 +672,10 @@ class SalmonSummary:
 class ReportGenerator:
     """Generate PDF report summarizing pipeline inputs and outputs."""
 
-    def __init__(self, output_path, author, fastq_dir, padj_thresh=0.05, workdir='.', fast: bool = False, metadata_path: str | None = None, comparisons_csv: str | None = None, species: list[str] | None = None, include_deseq2: bool = True, config_path: str | None = None):
+    def __init__(self, output_path, author, fastq_dir, padj_thresh=0.05, workdir='.', fast: bool = False, metadata_path: str | None = None, comparisons_csv: str | None = None, species: list[str] | None = None, include_deseq2: bool = True, config_path: str | None = None, versions_path: str | None = None):
         self.output_path = output_path
         self.config_path = config_path
+        self.versions_path = versions_path
         self.author = author
         self.fastq_dir = fastq_dir
         self.padj_thresh = padj_thresh
@@ -1002,7 +1003,9 @@ class ReportGenerator:
             )
         elements.append(Paragraph(fc_text, body_style))
         # Salmon
-        elements.append(Paragraph("<b>Salmon v1.8.0 + tximport</b>", styles['Heading3']))
+        salmon_version = self._tool_version('salmon')
+        salmon_heading = f"Salmon v{salmon_version}" if salmon_version else "Salmon"
+        elements.append(Paragraph(f"<b>{salmon_heading} + tximport</b>", styles['Heading3']))
         sm_bits = []
         sm_lib = self._cfg_get(['params', 'salmon', 'library_type'])
         if sm_lib:
@@ -1519,6 +1522,26 @@ class ReportGenerator:
             key=lambda x: (str(x['comparison']), str(x['contrast']))
         )
 
+    def _tool_version(self, tool: str) -> str | None:
+        """Version of `tool` as recorded in the run's versions.yaml, if any.
+
+        Tools whose version differs by deployment (Salmon is 1.10.3 from pixi
+        and 1.8.0 from the HPC3 module) are read from there, so the methods
+        text names the version that actually ran.
+        """
+        if not self.versions_path:
+            return None
+        try:
+            import yaml  # type: ignore
+            with open(self.versions_path, 'r') as fh:
+                versions = yaml.safe_load(fh) or {}
+        except (OSError, yaml.YAMLError) as err:
+            print(f"Warning: cannot read {self.versions_path}: {err}")
+            return None
+        raw = str(((versions.get('software') or {}).get('tools') or {}).get(tool) or '')
+        match = re.search(r'\d+(?:\.\d+)+', raw)
+        return match.group(0) if match else None
+
     def _load_config(self):
         """Load the pipeline config.
 
@@ -1658,6 +1681,12 @@ def main():
              '(default: merge config.yaml files in the working directory)'
     )
     parser.add_argument(
+        '--versions',
+        default=None,
+        help='versions.yaml written by the workflow; tool versions in the '
+             'methods text that depend on the deployment are taken from it'
+    )
+    parser.add_argument(
         '--species',
         default=None,
         help='Comma-separated species analysed (default: inferred from metadata/config)'
@@ -1683,6 +1712,7 @@ def main():
         species=[s.strip() for s in args.species.split(',') if s.strip()] if args.species else None,
         include_deseq2=args.include_deseq2,
         config_path=args.config,
+        versions_path=args.versions,
     )
 
     generator.generate()
