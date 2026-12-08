@@ -73,6 +73,12 @@ By default every tool comes from the release's pixi environments. Pass
 for the rules that declare them (FastQC, HISAT2, samtools, featureCounts,
 Salmon, rMATS, R). `output/versions.yaml` records which source was used.
 
+The two sources differ in one tool: pixi provides Salmon 1.10.3 and the
+modules provide Salmon 1.8.0 (bioconda's 1.8.0 build crashes on HPC3). On the
+test set the TPMs agree at Pearson r > 0.99999. Use the modules for a project
+that must stay on Salmon 1.8.0, for example one whose earlier batches ran on
+v0.9.0. Don't switch sources partway through a project.
+
 RustQC runs from the image at `tools.rustqc_container` when that file exists.
 HPC3's glibc is too old for the bioconda build, so on HPC3 the image is used.
 
