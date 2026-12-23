@@ -8,8 +8,8 @@ rule chelae_trim:
         r1=f"{DATA_PATH}/{{sample}}-R1.fastq.gz",
         r2=f"{DATA_PATH}/{{sample}}-R2.fastq.gz",
     output:
-        r1_paired=f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_1P.fq.gz",
-        r2_paired=f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_2P.fq.gz",
+        r1_paired=temp(f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_1P.fq.gz"),
+        r2_paired=temp(f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_2P.fq.gz"),
         # fastp-shape JSON; the name matches MultiQC's fastp module pattern
         json=f"{OUTPUT_DIR}/trimmed/{{sample}}.fastp.json",
         metrics=f"{OUTPUT_DIR}/trimmed/{{sample}}_chelae_metrics.tsv",

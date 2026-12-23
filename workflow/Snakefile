@@ -31,9 +31,6 @@ rule all:
         ),
         # RustQC markers
         expand(f"{OUTPUT_DIR}/rustqc/{{library}}/.done", library=LIBRARIES),
-        # Trimmed files
-        expand(f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_1P.fq.gz", sample=SAMPLES),
-        expand(f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_2P.fq.gz", sample=SAMPLES),
         # HISAT2 alignment (one BAM per library) and counting
         expand(
             f"{OUTPUT_DIR}/hisat2_alignment/{{library}}_align_sorted_markdup.bam",
