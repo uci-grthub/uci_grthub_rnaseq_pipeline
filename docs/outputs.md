@@ -5,7 +5,7 @@ All paths are relative to the project directory. `output/` is `paths.output`.
 | Deliverable | Location | Default run |
 | --- | --- | --- |
 | Raw read QC | `output/fastqc/<sample>/` | yes |
-| Trimmed reads, chelae metrics | `output/trimmed/` | yes |
+| Trimming metrics (trimmed reads are deleted once used; keep them with `--notemp`) | `output/trimmed/` | yes |
 | Alignments (one BAM per library), HISAT2 summaries | `output/hisat2_alignment/` | yes |
 | Duplicate-marking metrics | `output/hisat2_alignment/<library>_markdup_metrics.txt` | yes |
 | Post-alignment RNA QC | `output/rustqc/<library>/` | yes |

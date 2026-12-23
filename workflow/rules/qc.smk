@@ -81,8 +81,8 @@ rule rustqc:
 # Rule 7: MultiQC report
 rule multiqc:
     input:
-        expand(f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_1P.fq.gz", sample=SAMPLES),
-        expand(f"{OUTPUT_DIR}/trimmed/{{sample}}_trimmed_2P.fq.gz", sample=SAMPLES),
+        # The trimming reports, not the reads: those are temporary.
+        expand(f"{OUTPUT_DIR}/trimmed/{{sample}}.fastp.json", sample=SAMPLES),
         expand(
             f"{OUTPUT_DIR}/fastqc/{{sample}}/{{sample}}-R1_fastqc.html", sample=SAMPLES
         ),
